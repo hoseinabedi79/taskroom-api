@@ -3,6 +3,9 @@ import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { TasksModule } from './tasks/tasks.module.js';
+import { ProjectsModule } from './projects/projects.module.js';
+import { WorkspacesModule } from './workspaces/workspaces.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -25,6 +28,9 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       database: process.env.DB_NAME,
       synchronize: false,
     }),
+    WorkspacesModule,
+    ProjectsModule,
+    TasksModule,
   ],
   controllers: [AppController],
   providers: [AppService],
