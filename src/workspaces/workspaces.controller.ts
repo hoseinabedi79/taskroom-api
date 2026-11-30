@@ -1,7 +1,19 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  Query,
+  HttpCode,
+  ParseIntPipe
+} from '@nestjs/common';
 import { WorkspacesService } from './workspaces.service.js';
 import { CreateWorkspaceDto } from './dto/create-workspace.dto.js';
 import { UpdateWorkspaceDto } from './dto/update-workspace.dto.js';
+import {ListWorkspacesQueryDto} from "./dto/list-workspaces-query.js";
 
 @Controller('workspaces')
 export class WorkspacesController {
@@ -13,8 +25,8 @@ export class WorkspacesController {
   }
 
   @Get()
-  findAll() {
-    return this.workspacesService.findAll();
+  findAll(@Query() query: ListWorkspacesQueryDto) {
+    return this.workspacesService.findAll(query.q);
   }
 
   @Get(':id')
@@ -28,7 +40,8 @@ export class WorkspacesController {
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.workspacesService.remove(+id);
+  @HttpCode(204)
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.workspacesService.remove(id);
   }
 }
