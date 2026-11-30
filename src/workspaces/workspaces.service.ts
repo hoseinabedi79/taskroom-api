@@ -1,4 +1,4 @@
-import {ConflictException, Injectable} from '@nestjs/common';
+import {ConflictException, Injectable, NotFoundException} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import {ILike, Repository} from 'typeorm';
 import type { CreateWorkspaceDto } from './dto/create-workspace.dto.js';
@@ -46,15 +46,20 @@ export class WorkspacesService {
     });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} workspace`;
-  }
+  async findOne(id: number): Promise<Workspace> {
+    const workspace = await this.workspaces.findOneBy({ id });
 
+    if (!workspace) {
+      throw new NotFoundException('Workspace not found');
+    }
+    return workspace;
+  }
   update(id: number, _updateWorkspaceDto: UpdateWorkspaceDto) {
     return `This action updates a #${id} workspace`;
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} workspace`;
+  async remove(id: number): Promise<void> {
+    const workspace = await this.findOne(id);
+    await this.workspaces.remove(workspace);
   }
 }
