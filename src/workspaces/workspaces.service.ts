@@ -1,4 +1,4 @@
-import {ConflictException, Injectable, NotFoundException} from '@nestjs/common';
+import {BadRequestException, ConflictException, Injectable, NotFoundException} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import {ILike, Repository} from 'typeorm';
 import type { CreateWorkspaceDto } from './dto/create-workspace.dto.js';
@@ -54,8 +54,36 @@ export class WorkspacesService {
     }
     return workspace;
   }
-  update(id: number, _updateWorkspaceDto: UpdateWorkspaceDto) {
-    return `This action updates a #${id} workspace`;
+
+
+  async update(id: number, dto: UpdateWorkspaceDto): Promise<void> {
+    const changes = {
+      ...dto,
+      name: dto?.name?.trim(),
+    };
+
+    if (Object.values(changes).every((value) => value === undefined)) {
+      throw new BadRequestException('At least one field must be provided');
+    }
+
+    try {
+      const { affected } = await this.workspaces.update({ id }, changes);
+
+      if (affected === 0) {
+        throw new NotFoundException('Workspace not found');
+      }
+    } catch (error) {
+      const pgError = getPgErrorDetails(error);
+
+      if (
+          pgError?.code === PG_UNIQUE_VIOLATION &&
+          pgError.constraint === WORKSPACE_NAME_UNIQUE_CONSTRAINT
+      ) {
+        throw new ConflictException('Workspace name already exists');
+      }
+
+      throw error;
+    }
   }
 
   async remove(id: number): Promise<void> {

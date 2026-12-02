@@ -35,8 +35,12 @@ export class WorkspacesController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateWorkspaceDto: UpdateWorkspaceDto) {
-    return this.workspacesService.update(+id, updateWorkspaceDto);
+  @HttpCode(204)
+  update(
+      @Param('id', ParseIntPipe) id: number,
+      @Body() dto: UpdateWorkspaceDto,
+  ) {
+    return this.workspacesService.update(id, dto);
   }
 
   @Delete(':id')
