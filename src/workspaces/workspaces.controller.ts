@@ -30,13 +30,17 @@ export class WorkspacesController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.workspacesService.findOne(+id);
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.workspacesService.findOne(id);
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateWorkspaceDto: UpdateWorkspaceDto) {
-    return this.workspacesService.update(+id, updateWorkspaceDto);
+  @HttpCode(204)
+  update(
+      @Param('id', ParseIntPipe) id: number,
+      @Body() dto: UpdateWorkspaceDto,
+  ) {
+    return this.workspacesService.update(id, dto);
   }
 
   @Delete(':id')
