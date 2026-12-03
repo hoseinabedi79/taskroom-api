@@ -1,10 +1,11 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {BadRequestException, Injectable, NotFoundException} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import {FindOptionsWhere, ILike, Repository} from 'typeorm';
 
 import { Workspace } from '../workspaces/entities/workspace.entity.js';
 import { Project } from './entities/project.entity.js';
 import {ListProjectsQueryDto} from "./dto/list-projects-query.dto.js";
+import {UpdateProjectDto} from "./dto/update-project.dto.js";
 
 @Injectable()
 export class ProjectsService {
@@ -20,13 +21,7 @@ export class ProjectsService {
       workspaceId: number,
       input: { name: string; status?: Project['status'] },
   ): Promise<Project> {
-    const workspaceExists = await this.workspacesRepository.existsBy({
-      id: workspaceId,
-    });
-
-    if (!workspaceExists) {
-      throw new NotFoundException(`Workspace ${workspaceId} not found`);
-    }
+    await this.ensureWorkspaceExists(workspaceId);
 
     const project = this.projectsRepository.create({
       name: input.name,
@@ -76,6 +71,37 @@ export class ProjectsService {
     }
   }
 
+  async findOne(projectId: number): Promise<Project> {
+    const project = await this.projectsRepository.findOneBy({
+      id: projectId,
+    });
+
+    if (!project) {
+      throw new NotFoundException(`Project ${projectId} not found`);
+    }
+
+    return project;
+  }
+
+  async update(projectId: number, dto: UpdateProjectDto): Promise<void> {
+    const changes = {
+      name: dto?.name?.trim(),
+      status: dto?.status,
+    };
+
+    if (changes.name === undefined && changes.status === undefined) {
+      throw new BadRequestException('At least one field must be provided');
+    }
+
+    const { affected } = await this.projectsRepository.update(
+        { id: projectId },
+        changes,
+    );
+
+    if (affected === 0) {
+      throw new NotFoundException(`Project ${projectId} not found`);
+    }
+  }
 
   async remove(projectId: number): Promise<void> {
     const result = await this.projectsRepository.delete({ id: projectId });
