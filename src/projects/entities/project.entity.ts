@@ -26,7 +26,6 @@ export class Project {
     @Column({
         type: 'enum',
         enum: ProjectStatus,
-        enumName: 'projects_status_enum',
         default: ProjectStatus.Active,
     })
     status: ProjectStatus;

@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { DataSource, type DataSourceOptions } from 'typeorm';
 import { Project } from '../projects/entities/project.entity.js';
 import { Workspace } from '../workspaces/entities/workspace.entity.js';
+import { Task } from '../tasks/entities/task.entity.js';
 
 export const databaseOptions: DataSourceOptions = {
     type: 'postgres',
@@ -10,7 +11,7 @@ export const databaseOptions: DataSourceOptions = {
     username: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
-    entities: [Workspace, Project],
+    entities: [Workspace, Project, Task],
     migrations: ['dist/database/migrations/*.js'],
     synchronize: false,
 };
