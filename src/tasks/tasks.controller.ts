@@ -1,34 +1,46 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
-import { TasksService } from './tasks.service.js';
+import {Body, Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Patch, Post, Query} from '@nestjs/common';
 import { CreateTaskDto } from './dto/create-task.dto.js';
-import { UpdateTaskDto } from './dto/update-task.dto.js';
+import { TasksService } from './tasks.service.js';
+import {ListTasksQueryDto} from "./dto/list-tasks-query.dto.js";
+import {UpdateTaskDto} from "./dto/update-task.dto.js";
 
-@Controller('tasks')
+@Controller()
 export class TasksController {
   constructor(private readonly tasksService: TasksService) {}
 
-  @Post()
-  create(@Body() createTaskDto: CreateTaskDto) {
-    return this.tasksService.create(createTaskDto);
+  @Post('projects/:projectId/tasks')
+  create(
+      @Param('projectId', ParseIntPipe) projectId: number,
+      @Body() dto: CreateTaskDto,
+  ) {
+    return this.tasksService.create(projectId, dto);
   }
 
-  @Get()
-  findAll() {
-    return this.tasksService.findAll();
+  @Get('projects/:projectId/tasks')
+  findAll(
+      @Param('projectId', ParseIntPipe) projectId: number,
+      @Query() query: ListTasksQueryDto,
+  ) {
+    return this.tasksService.findAll(projectId, query);
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.tasksService.findOne(+id);
+  @Get('tasks/:taskId')
+  findOne(@Param('taskId', ParseIntPipe) taskId: number) {
+    return this.tasksService.findOne(taskId);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateTaskDto: UpdateTaskDto) {
-    return this.tasksService.update(+id, updateTaskDto);
+  @Patch('tasks/:taskId')
+  @HttpCode(204)
+  update(
+      @Param('taskId', ParseIntPipe) taskId: number,
+      @Body() dto: UpdateTaskDto,
+  ) {
+    return this.tasksService.update(taskId, dto);
   }
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.tasksService.remove(+id);
+  @Delete('tasks/:taskId')
+  @HttpCode(204)
+  remove(@Param('taskId', ParseIntPipe) taskId: number) {
+    return this.tasksService.remove(taskId);
   }
 }
