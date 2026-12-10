@@ -5,7 +5,6 @@ import {
   getPgErrorDetails,
   PG_UNIQUE_VIOLATION,
 } from '../common/database-errors.js';
-import type { UpdateUserDto } from './dto/update-user.dto.js';
 import { USER_EMAIL_UNIQUE_CONSTRAINT, User } from './entities/user.entity.js';
 
 type CreateUserInput = Pick<User, 'name' | 'email' | 'passwordHash'>;
@@ -45,21 +44,5 @@ export class UsersService {
 
       throw error;
     }
-  }
-
-  findAll() {
-    return 'This action returns all users';
-  }
-
-  findOne(id: number) {
-    return `This action returns a #${id} user`;
-  }
-
-  update(id: number, _updateUserDto: UpdateUserDto) {
-    return `This action updates a #${id} user`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} user`;
   }
 }
