@@ -3,6 +3,7 @@ import { DataSource, type DataSourceOptions } from 'typeorm';
 import { Project } from '../projects/entities/project.entity.js';
 import { Workspace } from '../workspaces/entities/workspace.entity.js';
 import { Task } from '../tasks/entities/task.entity.js';
+import { User } from '../users/entities/user.entity.js';
 
 export const databaseOptions: DataSourceOptions = {
     type: 'postgres',
@@ -11,7 +12,7 @@ export const databaseOptions: DataSourceOptions = {
     username: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
-    entities: [Workspace, Project, Task],
+    entities: [Workspace, Project, Task, User],
     migrations: ['dist/database/migrations/*.js'],
     synchronize: false,
 };
