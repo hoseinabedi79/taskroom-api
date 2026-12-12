@@ -1,8 +1,9 @@
-import {Body, Controller, Cookies, Get, Header, HttpCode, HttpStatus, Post, Res} from '@nestjs/common';
+import {Body, Controller, Cookies, Get, Header, HttpCode, HttpStatus, Post, Req, Res, UseGuards} from '@nestjs/common';
 import type { Response } from 'express';
 import { AuthService } from './auth.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
+import { SessionGuard, type AuthenticatedRequest } from './guards/session.guard.js';
 
 const SESSION_COOKIE_NAME = 'taskroom_session';
 const SESSION_COOKIE_OPTIONS = {
@@ -42,9 +43,10 @@ export class AuthController {
   }
 
   @Get('me')
+  @UseGuards(SessionGuard)
   @Header('Cache-Control', 'no-store')
-  me(@Cookies('taskroom_session') sessionToken?: string) {
-    return this.authService.getCurrentUser(sessionToken);
+  me(@Req() request: AuthenticatedRequest) {
+    return request.user;
   }
 
   @Post('logout')
