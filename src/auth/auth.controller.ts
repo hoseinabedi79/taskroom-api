@@ -1,4 +1,4 @@
-import { Body, Controller, Header, HttpCode, HttpStatus, Post, Res } from '@nestjs/common';
+import {Body, Controller, Cookies, Get, Header, HttpCode, HttpStatus, Post, Res} from '@nestjs/common';
 import type { Response } from 'express';
 import { AuthService } from './auth.service.js';
 import { RegisterDto } from './dto/register.dto.js';
@@ -34,5 +34,11 @@ export class AuthController {
     });
 
     return user;
+  }
+
+  @Get('me')
+  @Header('Cache-Control', 'no-store')
+  me(@Cookies('taskroom_session') sessionToken?: string) {
+    return this.authService.getCurrentUser(sessionToken);
   }
 }

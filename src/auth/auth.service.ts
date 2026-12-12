@@ -2,7 +2,7 @@ import {Injectable, UnauthorizedException} from '@nestjs/common';
 import { UsersService } from '../users/users.service.js';
 import type { RegisterDto } from './dto/register.dto.js';
 import { argon2id, hash, verify } from 'argon2';
-import {Repository} from "typeorm";
+import {MoreThan, Repository} from "typeorm";
 import { Session } from './entities/session.entity.js';
 import {InjectRepository} from "@nestjs/typeorm";
 import {createHash, randomBytes} from "node:crypto";
@@ -70,5 +70,31 @@ export class AuthService {
         await this.sessionRepository.save(session);
 
         return { user, sessionToken, expiresAt };
+    }
+
+    async getCurrentUser(sessionToken?: string) {
+        if (!sessionToken) {
+            throw new UnauthorizedException('Invalid or expired session');
+        }
+
+        const session = await this.sessionRepository.findOne({
+            where: {
+                tokenHash: this.hashSessionToken(sessionToken),
+                expiresAt: MoreThan(new Date()),
+            },
+            relations: { user: true },
+        });
+
+        if (!session) {
+            throw new UnauthorizedException('Invalid or expired session');
+        }
+
+        const { id, name, email, createdAt } = session.user;
+
+        return { id, name, email, createdAt };
+    }
+
+    private hashSessionToken(token: string): string {
+        return createHash('sha256').update(token).digest('hex');
     }
 }
