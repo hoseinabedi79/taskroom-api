@@ -97,4 +97,10 @@ export class AuthService {
     private hashSessionToken(token: string): string {
         return createHash('sha256').update(token).digest('hex');
     }
+
+    async logout(sessionToken: string): Promise<void> {
+        await this.sessionRepository.delete({
+            tokenHash: this.hashSessionToken(sessionToken),
+        });
+    }
 }

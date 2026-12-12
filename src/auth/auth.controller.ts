@@ -4,6 +4,14 @@ import { AuthService } from './auth.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 
+const SESSION_COOKIE_NAME = 'taskroom_session';
+const SESSION_COOKIE_OPTIONS = {
+  httpOnly: true,
+  secure: true,
+  sameSite: 'lax',
+  path: '/',
+} as const;
+
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
@@ -25,11 +33,8 @@ export class AuthController {
         dto.password,
     );
 
-    response.cookie('taskroom_session', sessionToken, {
-      httpOnly: true,
-      secure: true,
-      sameSite: 'lax',
-      path: '/',
+    response.cookie(SESSION_COOKIE_NAME, sessionToken, {
+      ...SESSION_COOKIE_OPTIONS,
       expires: expiresAt,
     });
 
@@ -40,5 +45,19 @@ export class AuthController {
   @Header('Cache-Control', 'no-store')
   me(@Cookies('taskroom_session') sessionToken?: string) {
     return this.authService.getCurrentUser(sessionToken);
+  }
+
+  @Post('logout')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async logout(
+      @Cookies(SESSION_COOKIE_NAME) sessionToken: string | undefined,
+      @Res({ passthrough: true }) response: Response,
+  ): Promise<void> {
+    if (!sessionToken) {
+      return;
+    }
+
+    await this.authService.logout(sessionToken);
+    response.clearCookie(SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS);
   }
 }
