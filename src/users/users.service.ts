@@ -45,4 +45,14 @@ export class UsersService {
       throw error;
     }
   }
+
+  findForLoginByEmail(email: string): Promise<User | null> {
+    const normalizedEmail = email.trim().toLowerCase();
+
+    return this.userRepository
+        .createQueryBuilder('user')
+        .addSelect('user.passwordHash')
+        .where('user.email = :email', { email: normalizedEmail })
+        .getOne();
+  }
 }
